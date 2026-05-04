@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Donation - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: #f4f6f9;
+        }
+
+        /* Sidebar */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* Main Content Area */
+        .main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 700px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2E7D32;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px;
+            width: 100%;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2E7D32;
+        }
+
+        .info-box {
+            background: #E8F5E9;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid #4CAF50;
+            font-size: 14px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .alert-success { background: #d4edda; color: #155724; border-left: 5px solid #28a745; }
+        .alert-danger  { background: #f8d7da; color: #721c24; border-left: 5px solid #dc3545; }
+        .alert-warning { background: #fff3cd; color: #856404; border-left: 5px solid #ffc107; }
+        .alert-info    { background: #d1ecf1; color: #0c5460; border-left: 5px solid #17a2b8; }
+
+        .image-hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">KARENET</div>
+        <a href="{{ url_for('donor_dashboard') }}">🏠 Home</a>
+        <a href="{{ url_for('donate') }}" class="active">🎁 Donate</a>
+        <a href="{{ url_for('my_donations') }}">📦 My Donations</a>
+        <a href="{{ url_for('donor_notifications') }}">🔔 Notifications</a>
+        <a href="{{ url_for('donor_requests') }}">📩 Pickup Requests</a>
+        <a href="{{ url_for('index') }}" class="logout">🚪 Logout</a>
+    </div>
+
+    <!-- Main Section -->
+    <div class="main">
+        <div class="container">
+
+            <h2>🤖 Smart AI Donation System</h2>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div class="info-box">
+                Your donation will be automatically matched using AI based on urgency, location, and need.
+            </div>
+
+            <form method="POST" action="{{ url_for('donate') }}" enctype="multipart/form-data">
+
+                <label>Resource Type</label>
+                <select name="resource_type" required>
+                    <option value="">Select Type</option>
+                    <option value="Food">Food</option>
+                    <option value="Clothes">Clothes</option>
+                    <option value="Medicines">Medicines</option>
+                </select>
+
+                <label>Item Name</label>
+                <input type="text" name="item_name" required>
+
+
+                <label>Urgency Level</label>
+                <select name="urgency" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+
+                <label>Expiry Date (if applicable)</label>
+                <input type="date" name="expiry_date">
+
+                <label>Pickup Location</label>
+                <textarea name="location" rows="3" required></textarea>
+
+                <label>Upload Item Photo</label>
+                <input type="file" name="image" accept="image/*">
+                <p class="image-hint">Upload a clear photo of the item. This helps verify the donation and builds trust with beneficiaries.</p>
+
+                <label>Contact Number</label>
+                <input type="text" name="contact" required>
+
+                <button type="submit">Submit Smart Donation</button>
+
+            </form>
+
+        </div>
+    </div>
+
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>

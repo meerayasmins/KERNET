@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KARENET - AI-Powered Kindness Redistribution</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { line-height: 1.6; color: #333; background-color: #0a0a1a; }
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+
+        /* ── Header ── */
+        header { background: linear-gradient(135deg, #1a1a2e, #16213e); color: #fff; padding: 16px 0; position: sticky; top:0; z-index:100; box-shadow: 0 2px 20px rgba(0,0,0,0.4); }
+        .container { width: 90%; max-width: 1200px; margin: auto; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        nav .logo { font-size: 1.8em; font-weight: bold; color: #4CAF50; letter-spacing: 2px; }
+        nav ul { list-style: none; display: flex; gap: 18px; }
+        nav ul li a { color: #ccc; font-weight: 500; font-size: 14px; transition: color 0.2s; }
+        nav ul li a:hover { color: #4CAF50; }
+
+        /* Nav hamburger */
+        .nav-toggle { display:none; background:none; border:none; color:#4CAF50;
+                      font-size:26px; cursor:pointer; padding:4px 8px; }
+        @media(max-width:768px){
+            .nav-toggle { display:block; }
+            nav ul { display:none; flex-direction:column; gap:0; position:absolute;
+                     top:60px; left:0; right:0; background:#1a1a2e;
+                     padding:12px 0; z-index:999; border-top:1px solid rgba(76,175,80,0.2); }
+            nav ul.open { display:flex; }
+            nav ul li a { display:block; padding:12px 24px; font-size:15px; }
+            .hero h1 { font-size: 2em; }
+            .about-grid { grid-template-columns: 1fr; }
+            .workflow-step:not(:last-child)::after { display: none; }
+        }
+
+        /* ── Hero ── */
+        .hero { background: linear-gradient(135deg, #0f3460 0%, #16213e 50%, #0a0a1a 100%);
+                color: #fff; min-height: 90vh; display: flex; flex-direction: column;
+                justify-content: center; align-items: center; text-align: center; padding: 60px 20px;
+                position: relative; overflow: hidden; }
+        .hero::before { content:''; position:absolute; width:600px; height:600px;
+                        background: radial-gradient(circle, rgba(76,175,80,0.15) 0%, transparent 70%);
+                        top:-100px; right:-100px; border-radius:50%; }
+        .hero::after  { content:''; position:absolute; width:400px; height:400px;
+                        background: radial-gradient(circle, rgba(33,150,243,0.1) 0%, transparent 70%);
+                        bottom:-50px; left:-50px; border-radius:50%; }
+        .hero-badge { background: rgba(76,175,80,0.2); border: 1px solid rgba(76,175,80,0.4);
+                      color: #4CAF50; padding: 6px 18px; border-radius: 20px; font-size: 13px;
+                      font-weight: 600; margin-bottom: 24px; display: inline-block; }
+        .hero h1 { font-size: 3.2em; margin-bottom: 20px; font-weight: 700; line-height: 1.2;
+                   background: linear-gradient(135deg, #fff 0%, #4CAF50 100%);
+                   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero p { font-size: 1.2em; margin-bottom: 36px; color: #aaa; max-width: 600px; }
+        .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+        .btn-primary { background: linear-gradient(135deg, #4CAF50, #2E7D32); color: #fff;
+                       padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 15px;
+                       transition: 0.3s; box-shadow: 0 4px 20px rgba(76,175,80,0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(76,175,80,0.5); }
+        .btn-outline { border: 2px solid #4CAF50; color: #4CAF50; padding: 12px 30px;
+                       border-radius: 8px; font-weight: bold; font-size: 15px; transition: 0.3s; }
+        .btn-outline:hover { background: #4CAF50; color: #fff; }
+
+        /* ── Sections ── */
+        section { padding: 80px 0; }
+        section h2 { text-align: center; margin-bottom: 50px; font-size: 2.2em; }
+        .section-dark  { background: #0f0f1e; color: #fff; }
+        .section-dark h2 { color: #4CAF50; }
+        .section-light { background: #f8f9fa; }
+        .section-light h2 { color: #1a1a2e; }
+
+        /* ── About ── */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .about-text h2 { text-align: left; color: #4CAF50; }
+        .about-text p { color: #aaa; line-height: 1.9; margin-top: 16px; }
+        .about-highlights { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+        .highlight-item { display: flex; align-items: center; gap: 12px; color: #ccc; font-size: 14px; }
+        .highlight-item span { background: rgba(76,175,80,0.2); color: #4CAF50; width: 36px; height: 36px;
+                               border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .about-visual { background: linear-gradient(135deg, #1a1a2e, #0f3460);
+                        border-radius: 16px; padding: 40px; text-align: center;
+                        border: 1px solid rgba(76,175,80,0.2); }
+        .about-visual .big-icon { font-size: 5em; margin-bottom: 16px; }
+        .about-visual p { color: #aaa; font-size: 14px; }
+
+        /* ── Features ── */
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .feature-card { background: #1a1a2e; padding: 28px; border-radius: 12px;
+                        border: 1px solid rgba(76,175,80,0.15); transition: 0.3s; }
+        .feature-card:hover { transform: translateY(-6px); border-color: #4CAF50;
+                              box-shadow: 0 8px 30px rgba(76,175,80,0.2); }
+        .feature-card .f-icon { font-size: 2.5em; margin-bottom: 16px; }
+        .feature-card h3 { color: #4CAF50; margin-bottom: 10px; font-size: 1.1em; }
+        .feature-card p { color: #888; font-size: 0.9em; line-height: 1.7; }
+
+        /* ── Workflow ── */
+        .workflow { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; }
+        .workflow-step { background: #1a1a2e; padding: 30px 24px; flex: 1 1 200px; max-width: 240px;
+                         text-align: center; position: relative; border: 1px solid rgba(76,175,80,0.15); }
+        .workflow-step:not(:last-child)::after { content: '→'; position: absolute; right: -14px; top: 50%;
+                                                  transform: translateY(-50%); color: #4CAF50; font-size: 1.5em; z-index:1; }
+        .step-num { width: 48px; height: 48px; background: linear-gradient(135deg, #4CAF50, #2E7D32);
+                    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                    color: #fff; font-weight: bold; font-size: 1.2em; margin: 0 auto 16px; }
+        .workflow-step h3 { color: #4CAF50; margin-bottom: 8px; font-size: 0.95em; }
+        .workflow-step p { color: #888; font-size: 0.85em; }
+
+        /* ── Roles ── */
+        .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+        .role-card { background: linear-gradient(135deg, #1a1a2e, #0f3460); border-radius: 12px;
+                     padding: 32px 24px; text-align: center; border: 1px solid rgba(76,175,80,0.15);
+                     transition: 0.3s; }
+        .role-card:hover { transform: translateY(-6px); border-color: #4CAF50; }
+        .role-card .role-icon { font-size: 3em; margin-bottom: 16px; }
+        .role-card h3 { color: #4CAF50; margin-bottom: 10px; font-size: 1.1em; }
+        .role-card p { color: #888; font-size: 0.88em; margin-bottom: 18px; line-height: 1.6; }
+        .role-card a { background: linear-gradient(135deg, #4CAF50, #2E7D32); color: #fff;
+                       padding: 9px 22px; border-radius: 6px; font-size: 0.88em; font-weight: 600;
+                       transition: 0.3s; display: inline-block; }
+        .role-card a:hover { opacity: 0.85; }
+
+        /* ── Impact ── */
+        .impact { background: linear-gradient(135deg, #0f3460, #1a1a2e); color: #fff; }
+        .impact h2 { color: #4CAF50; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 30px; text-align: center; }
+        .stat-item { background: rgba(76,175,80,0.1); border: 1px solid rgba(76,175,80,0.2);
+                     border-radius: 12px; padding: 30px 20px; }
+        .stat-item .stat-number { font-size: 3em; font-weight: bold; display: block; color: #4CAF50; }
+        .stat-item .stat-label { font-size: 0.95em; color: #aaa; margin-top: 6px; }
+
+        /* ── Testimonials ── */
+        .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .testimonial-card { background: #1a1a2e; border-radius: 12px; padding: 28px;
+                            border-left: 4px solid #4CAF50; border: 1px solid rgba(76,175,80,0.15);
+                            border-left: 4px solid #4CAF50; }
+        .testimonial-card p { color: #aaa; font-style: italic; margin-bottom: 18px; line-height: 1.8; font-size: 0.95em; }
+        .testimonial-card .author { display: flex; align-items: center; gap: 12px; }
+        .testimonial-card .author-avatar { width: 46px; height: 46px; border-radius: 50%;
+                                           background: linear-gradient(135deg, #4CAF50, #2E7D32);
+                                           color: #fff; display: flex; align-items: center;
+                                           justify-content: center; font-weight: bold; font-size: 1.1em; }
+        .testimonial-card .author-info strong { display: block; color: #fff; font-size: 0.95em; }
+        .testimonial-card .author-info span { font-size: 0.82em; color: #666; }
+
+        /* ── CTA ── */
+        .cta { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 50%, #1b5e20 100%);
+               color: #fff; text-align: center; padding: 80px 20px; }
+        .cta h2 { color: #fff; font-size: 2.4em; margin-bottom: 16px; }
+        .cta p { color: rgba(255,255,255,0.85); margin-bottom: 36px; font-size: 1.1em; }
+        .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .cta-btns a { background: #fff; color: #2E7D32; padding: 14px 32px; border-radius: 8px;
+                      font-weight: bold; font-size: 15px; transition: 0.3s; }
+        .cta-btns a:hover { background: #e8f5e9; transform: translateY(-2px); }
+
+        /* ── Footer ── */
+        footer { background: #050510; color: #ccc; padding: 60px 20px 24px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 36px; max-width: 1200px; margin: auto; }
+        .footer-col h4 { color: #4CAF50; margin-bottom: 16px; font-size: 1em; }
+        .footer-col p, .footer-col a { font-size: 13px; color: #777; display: block; margin-bottom: 8px; text-decoration: none; }
+        .footer-col a:hover { color: #4CAF50; }
+        .social-links { display: flex; gap: 10px; margin-top: 10px; }
+        .social-links a { background: #1a1a2e; color: #4CAF50; width: 36px; height: 36px;
+                          border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                          font-size: 13px; font-weight: bold; border: 1px solid rgba(76,175,80,0.3); }
+        .social-links a:hover { background: #4CAF50; color: #fff; }
+        .newsletter-form { display: flex; gap: 8px; margin-top: 10px; }
+        .newsletter-form input { flex: 1; padding: 9px 12px; border: 1px solid #333; border-radius: 6px;
+                                  background: #1a1a2e; color: #fff; font-size: 13px; }
+        .newsletter-form button { padding: 9px 14px; background: #4CAF50; color: #fff;
+                                   border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .footer-bottom { text-align: center; margin-top: 40px; padding-top: 20px;
+                         border-top: 1px solid #1a1a2e; font-size: 12px; color: #444; }
+        .footer-bottom a { color: #4CAF50; }
+
+        @media(max-width:768px){
+            nav ul { gap: 12px; }
+            .hero h1 { font-size: 2.2em; }
+            .about-grid { grid-template-columns: 1fr; }
+            .workflow-step:not(:last-child)::after { display: none; }
+        }
+        /* ── Floating Chat Button ── */
+        #chat-toggle {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(76,175,80,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 1000;
+        }
+        #chat-toggle:hover { transform: scale(1.1); box-shadow: 0 8px 24px rgba(76,175,80,0.55); }
+
+        /* ── Chat Window ── */
+        #chat-window {
+            position: fixed;
+            bottom: 96px;
+            right: 28px;
+            width: 340px;
+            max-height: 500px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        #chat-window .cw-header {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: #fff;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cw-header .bot-avatar {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .cw-header .bot-info strong { display: block; font-size: 0.95em; }
+        .cw-header .bot-info span   { font-size: 0.75em; opacity: 0.85; }
+        .cw-header .close-btn {
+            margin-left: auto;
+            background: none; border: none;
+            color: #fff; font-size: 20px;
+            cursor: pointer; line-height: 1;
+        }
+
+        /* Messages area */
+        #cw-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f7f9f7;
+            min-height: 220px;
+            max-height: 300px;
+        }
+        /* Bot bubble */
+        .msg-bot {
+            align-self: flex-start;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            color: #333;
+            padding: 10px 14px;
+            border-radius: 0 12px 12px 12px;
+            font-size: 0.88em;
+            max-width: 85%;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            line-height: 1.5;
+        }
+        /* User bubble */
+        .msg-user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 12px 0 12px 12px;
+            font-size: 0.88em;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+
+        /* Quick-reply chips */
+        .chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 4px;
+        }
+        .chip {
+            background: #fff;
+            border: 1.5px solid #4CAF50;
+            color: #2E7D32;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+        .chip:hover { background: #4CAF50; color: #fff; }
+    </style>
+</head>
+<body>
+
+<!-- Floating Chat Button -->
+<button id="chat-toggle" onclick="toggleChat()" title="Chat with KARENET Bot">💬</button>
+
+<!-- Chat Window -->
+<div id="chat-window">
+    <div class="cw-header">
+        <div class="bot-avatar">🤖</div>
+        <div class="bot-info">
+            <strong>KARENET Assistant</strong>
+            <span>🟢 Online — Ask me anything</span>
+        </div>
+        <button class="close-btn" onclick="toggleChat()">✕</button>
+    </div>
+    <div id="cw-messages"></div>
+</div>
+<script>
+const qa = {
+    karenet:  { q: "What is KARENET?",      a: "KARENET is an AI-powered platform that efficiently redistributes surplus resources like food, clothes, and medicines to communities in need." },
+    donate:   { q: "How to donate?",         a: "Register as a Donor, log in, and go to the Donate page. Fill in the resource type, urgency, location, and upload a photo. AI will match it instantly." },
+    ai:       { q: "How does AI work?",      a: "Our AI scores each donation-request pair based on category match (+40), urgency (+30), and proximity (+30). The highest score wins the match." },
+    delivery: { q: "How is delivery done?",  a: "Volunteers near the donor pick up the item and deliver it to the beneficiary. They get optimized routes to save time." },
+    rural:    { q: "Rural support?",         a: "KARENET supports rural users via SMS/USSD so even low-bandwidth or no-smartphone users can participate." },
+    register: { q: "How to register?",       a: "Click Register on the top nav, fill your details and choose your role (Donor / Beneficiary / Volunteer). Admin will approve your account." },
+    volunteer:{ q: "How to volunteer?",      a: "Register as a Volunteer, get approved by admin, then log in to see nearby donation pickups and beneficiary requests on your dashboard." },
+};
+
+let opened = false;
+
+function toggleChat() {
+    const win = document.getElementById('chat-window');
+    opened = !opened;
+    win.style.display = opened ? 'flex' : 'none';
+    if (opened && document.getElementById('cw-messages').innerHTML === '') {
+        botSay("Hi there! 👋 I'm the KARENET Assistant. Choose a question below or ask me anything about the platform.");
+        showChips();
+    }
+}
+
+function botSay(text) {
+    const msgs = document.getElementById('cw-messages');
+    const el = document.createElement('div');
+    el.className = 'msg-bot';
+    el.textContent = text;
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+}
+
+function userSay(text) {
+    const msgs = document.getElementById('cw-messages');
+    const el = document.createElement('div');
+    el.className = 'msg-user';
+    el.textContent = text;
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showChips() {
+    const msgs = document.getElementById('cw-messages');
+    const wrap = document.createElement('div');
+    wrap.className = 'chips-wrap';
+    wrap.id = 'chips';
+    Object.keys(qa).forEach(key => {
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.textContent = qa[key].q;
+        chip.onclick = () => handleChip(key);
+        wrap.appendChild(chip);
+    });
+    msgs.appendChild(wrap);
+    msgs.scrollTop = msgs.scrollHeight;
+}
+
+function handleChip(key) {
+    // remove chips
+    const chips = document.getElementById('chips');
+    if (chips) chips.remove();
+    userSay(qa[key].q);
+    setTimeout(() => {
+        botSay(qa[key].a);
+        setTimeout(showChips, 400);
+    }, 300);
+}
+</script>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">KARENET</div>
+                <button class="nav-toggle" onclick="document.querySelector('nav ul').classList.toggle('open')">☰</button>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('login') }}">Login</a></li>
+                    <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+                    <li><a href="{{ url_for('register') }}">Register</a></li>
+                    <li><a href="{{ url_for('about') }}">About</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-badge">🤖 AI-Powered Resource Redistribution</div>
+        <h1>Connect, Share &amp;<br>Make a Difference</h1>
+        <p>KARENET intelligently matches surplus resources with communities in need using AI, real-time tracking, and optimized logistics.</p>
+        <div class="hero-btns">
+            <a href="{{ url_for('login') }}" class="btn-primary">Get Started</a>
+            <a href="{{ url_for('register') }}" class="btn-outline">Register Free</a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section-dark">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2>About KARENET</h2>
+                    <p>KARENET is a centralized, intelligent platform designed to efficiently redistribute surplus resources such as food, clothes, and medicines to communities in need.</p>
+                    <p>Unlike manual systems, KARENET leverages AI, real-time tracking, and smart automation to ensure fair, timely, and scalable aid distribution.</p>
+                    <div class="about-highlights">
+                        <div class="highlight-item"><span>🤖</span> AI-Powered Matching Algorithm</div>
+                        <div class="highlight-item"><span>📍</span> Location-Based Smart Routing</div>
+                        <div class="highlight-item"><span>🔍</span> Real-Time Transparency</div>
+                        <div class="highlight-item"><span>📱</span> Rural SMS/USSD Accessibility</div>
+                    </div>
+                </div>
+                <div class="about-visual">
+                    <div class="big-icon">🌍</div>
+                    <h3 style="color:#4CAF50; margin-bottom:10px;">Bridging the Gap</h3>
+                    <p>Connecting donors, beneficiaries, and volunteers across communities for maximum impact.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" style="background:#0a0a1a;">
+        <div class="container">
+            <h2 style="color:#4CAF50;">Key Features</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="f-icon">🎁</div>
+                    <h3>Donation Contribution</h3>
+                    <p>List surplus food, clothes, and medicines in minutes. AI handles the matching instantly.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="f-icon">🤖</div>
+                    <h3>AI-Based Matching</h3>
+                    <p>Smart scoring based on category, urgency, and proximity ensures the best match every time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="f-icon">🗺️</div>
+                    <h3>Optimized Pickup Routes</h3>
+                    <p>Route optimization reduces delivery time and resource wastage for volunteers.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="f-icon">📊</div>
+                    <h3>Real-Time Monitoring</h3>
+                    <p>Track donations, requests, and deliveries with live dashboards and analytics.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="f-icon">📡</div>
+                    <h3>Rural Accessibility</h3>
+                    <p>SMS/USSD support ensures participation even from low-bandwidth rural areas.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="f-icon">✅</div>
+                    <h3>Donation Verification</h3>
+                    <p>Photo uploads and AI checks ensure authenticity and accountability of every donation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow Section -->
+    <section id="workflow" class="section-dark">
+        <div class="container">
+            <h2>How It Works</h2>
+            <div class="workflow">
+                <div class="workflow-step">
+                    <div class="step-num">1</div>
+                    <h3>Donor Adds Resources</h3>
+                    <p>Submit food, clothes, or medicines with location and urgency.</p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-num">2</div>
+                    <h3>AI Matches Requests</h3>
+                    <p>AI scores and matches donations to beneficiaries instantly.</p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-num">3</div>
+                    <h3>Volunteers Deliver</h3>
+                    <p>Nearby volunteers pick up and deliver with optimized routes.</p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-num">4</div>
+                    <h3>Feedback Collected</h3>
+                    <p>Impact is tracked and reported for continuous improvement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Roles Section -->
+    <section id="roles" style="background:#0a0a1a;">
+        <div class="container">
+            <h2 style="color:#4CAF50;">Who Uses KARENET?</h2>
+            <div class="roles">
+                <div class="role-card">
+                    <div class="role-icon">🤝</div>
+                    <h3>Donor</h3>
+                    <p>Have surplus resources? List them in minutes and let AI find the right match.</p>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon">🙏</div>
+                    <h3>Beneficiary</h3>
+                    <p>In need of resources? Submit a request and get matched with nearby donors.</p>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon">🚴</div>
+                    <h3>Volunteer</h3>
+                    <p>Help deliver resources to those in need. Join our community network.</p>
+                </div>
+                <div class="role-card">
+                    <div class="role-icon">🛠️</div>
+                    <h3>Admin</h3>
+                    <p>Oversee donations, manage users, run AI matching, and monitor impact.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact Dashboard -->
+    <section id="impact" class="impact">
+        <div class="container">
+            <h2>Our Impact So Far</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number" id="stat-donations">0</span>
+                    <span class="stat-label">Donations Completed</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="stat-beneficiaries">0</span>
+                    <span class="stat-label">Beneficiaries Helped</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="stat-volunteers">0</span>
+                    <span class="stat-label">Volunteers Joined</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="section-dark">
+        <div class="container">
+            <h2>What People Say</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p>"KARENET made it so easy to donate my extra groceries. Within hours, a volunteer picked them up and delivered to a family nearby. Amazing platform!"</p>
+                    <div class="author">
+                        <div class="author-avatar">A</div>
+                        <div class="author-info">
+                            <strong>Amara K.</strong>
+                            <span>Donor, Nairobi</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p>"As a single mother, getting help through KARENET was a lifeline. The process was simple and the response was fast. I'm truly grateful."</p>
+                    <div class="author">
+                        <div class="author-avatar">F</div>
+                        <div class="author-info">
+                            <strong>Fatuma M.</strong>
+                            <span>Beneficiary, Mombasa</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p>"Volunteering with KARENET gives me purpose. The route optimization saves me time and I can help more families in a single trip."</p>
+                    <div class="author">
+                        <div class="author-avatar">J</div>
+                        <div class="author-info">
+                            <strong>James O.</strong>
+                            <span>Volunteer, Kisumu</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta">
+        <h2>Join KARENET – Start Sharing Kindness Today</h2>
+        <p>Be a part of a smarter, fairer, and more transparent way to share kindness.</p>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>KARENET</h4>
+                <p>AI-powered platform connecting donors, beneficiaries, and volunteers for fair resource redistribution.</p>
+                <div class="social-links">
+                    <a href="#">f</a>
+                    <a href="#">t</a>
+                    <a href="#">in</a>
+                    <a href="#">yt</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+                <a href="{{ url_for('about') }}">About Us</a>
+                <a href="{{ url_for('contact') }}">Contact</a>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Cookie Policy</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <p>📧 support@karenet.org</p>
+                <p>📞 +91 98765 43210</p>
+                <p>📍 Nagercoil, Tamil Nadu</p>
+                <h4 style="margin-top:16px;">Newsletter</h4>
+                <div class="newsletter-form">
+                    <input type="email" placeholder="Your email">
+                    <button type="button">Go</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 KARENET. All rights reserved. &nbsp;|&nbsp;
+            <a href="#">Privacy</a> &nbsp;|&nbsp;
+            <a href="#">Terms</a> &nbsp;|&nbsp;
+            <a href="{{ url_for('contact') }}">Contact</a>
+        </div>
+    </footer>
+
+    <script>
+    // Animated counter for impact stats
+    function animateCount(id, target) {
+        let el = document.getElementById(id);
+        let count = 0;
+        let step = Math.max(1, Math.floor(target / 60));
+        let timer = setInterval(() => {
+            count += step;
+            if (count >= target) { count = target; clearInterval(timer); }
+            el.textContent = count;
+        }, 30);
+    }
+
+    fetch('/stats')
+        .then(r => r.json())
+        .then(data => {
+            animateCount('stat-donations', data.donations);
+            animateCount('stat-beneficiaries', data.beneficiaries);
+            animateCount('stat-volunteers', data.volunteers);
+        })
+        .catch(() => {
+            // fallback static numbers if fetch fails
+            animateCount('stat-donations', 0);
+            animateCount('stat-beneficiaries', 0);
+            animateCount('stat-volunteers', 0);
+        });
+    </script>
+
+</body>
+</html>

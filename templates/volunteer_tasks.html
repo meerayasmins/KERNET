@@ -1,0 +1,193 @@
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+
+        body { display: flex; min-height: 100vh; background: #f4f6f9; }
+
+        /* Sidebar */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: #FF9800;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: #FF9800;
+            color: white;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+<html>
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="brand">KARENET</div>
+    <a href="{{ url_for('volunteer_dashboard') }}">🏠 Home</a>
+    <a href="{{ url_for('volunteer_tasks') }}" class="active">📦 Assigned Tasks</a>
+    <a href="{{ url_for('donor_details') }}">🎁 Donor Products</a>
+    <a href="{{ url_for('beneficiary_details') }}">🆘 Beneficiary Requests</a>
+    <a href="{{ url_for('volunteer_completed') }}">✅ Completed Deliveries</a>
+    <a href="{{ url_for('index') }}" class="logout">🚪 Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+<h2>🚚 My Assigned Deliveries</h2>
+
+<!-- Donor Pickup Tasks (AI Matched) -->
+<h3 style="margin:20px 0 10px; color:#FF9800;">📦 Donor Pickup Tasks</h3>
+<div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:8px;">
+<table style="width:100%; background:white; border-collapse:collapse; margin-bottom:30px; min-width:500px;">
+    <tr style="background:#FF9800; color:white;">
+        <th style="padding:10px;">Match ID</th>
+        <th style="padding:10px;">Item</th>
+        <th style="padding:10px;">Location</th>
+        <th style="padding:10px;">Pickup Status</th>
+    </tr>
+    {% for t in tasks %}
+    <tr style="text-align:center; border-bottom:1px solid #eee;">
+        <td style="padding:10px;">{{ t.match_id }}</td>
+        <td style="padding:10px;">{{ t.item_name }}</td>
+        <td style="padding:10px;">{{ t.location }}</td>
+        <td style="padding:10px;">
+            {% if t.request_status == 'Requested' %}
+                <span style="background:#fff3cd;color:#856404;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;">⏳ Waiting for Donor Response</span>
+            {% elif t.request_status == 'Approved' %}
+                <span style="background:#c8e6c9;color:#1b5e20;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;">✅ Pickup Completed</span>
+            {% elif t.request_status == 'Rejected' %}
+                <span style="background:#ffcdd2;color:#b71c1c;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;">❌ Rejected by Donor</span>
+            {% else %}
+                <span style="background:#e3f2fd;color:#1565C0;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;">{{ t.status }}</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" style="padding:16px;text-align:center;color:#888;">No assigned tasks yet.</td></tr>
+    {% endfor %}
+</table>
+</div>
+
+<!-- Beneficiary Delivery Tasks -->
+<h3 style="margin:20px 0 10px; color:#2196F3;">🆘 Beneficiary Delivery Tasks</h3>
+<div style="overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:8px;">
+<table style="width:100%; background:white; border-collapse:collapse; min-width:480px;">
+    <tr style="background:#2196F3; color:white;">
+        <th style="padding:10px;">Request ID</th>
+        <th style="padding:10px;">Item</th>
+        <th style="padding:10px;">Location</th>
+        <th style="padding:10px;">Status</th>
+    </tr>
+    {% for t in bene_tasks %}
+    <tr style="text-align:center; border-bottom:1px solid #eee;">
+        <td style="padding:10px;">{{ t.match_id }}</td>
+        <td style="padding:10px;">{{ t.item_name }}</td>
+        <td style="padding:10px;">{{ t.location }}</td>
+        <td style="padding:10px;">
+            {% if t.status == 'ready' %}
+                <form method="POST" action="{{ url_for('set_out_for_delivery', request_id=t.match_id) }}">
+                    <button type="submit" style="background:#fff3cd;color:#856404;padding:6px 12px;border-radius:12px;font-size:12px;font-weight:600;border:none;cursor:pointer;">
+                        🟡 Ready to Deliver →
+                    </button>
+                </form>
+            {% elif t.status == 'Out for Delivery' %}
+                <span style="background:#bbdefb;color:#0d47a1;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;">🚚 Out for Delivery</span>
+            {% elif t.status == 'Delivered' %}
+                <span style="background:#c8e6c9;color:#1b5e20;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;">✅ Delivered</span>
+            {% else %}
+                <span style="background:#f5f5f5;color:#555;padding:4px 10px;border-radius:12px;font-size:12px;">{{ t.status }}</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" style="padding:16px;text-align:center;color:#888;">No beneficiary tasks yet.</td></tr>
+    {% endfor %}
+</table>
+</div>
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>

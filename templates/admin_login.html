@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { min-height:100vh; display:flex; flex-direction:column; background:#0a0a1a; color:#fff; }
+
+        header { background:linear-gradient(135deg,#1a1a2e,#16213e); padding:16px 0;
+                 box-shadow:0 2px 20px rgba(0,0,0,0.4); }
+        .container { width:90%; max-width:1200px; margin:auto; }
+        nav { display:flex; justify-content:space-between; align-items:center; }
+        nav .logo { font-size:1.8em; font-weight:bold; color:#4CAF50; letter-spacing:2px; }
+        nav ul { list-style:none; display:flex; gap:18px; }
+        nav ul li a { color:#ccc; font-weight:500; font-size:14px; text-decoration:none; transition:color 0.2s; }
+        nav ul li a:hover { color:#4CAF50; }
+
+        .login-wrap { flex:1; display:flex; }
+
+        /* Left panel */
+        .left-panel { flex:1; background:linear-gradient(135deg,#1a1a2e 0%,#0f3460 50%,#0a0a1a 100%);
+                      display:flex; flex-direction:column; justify-content:center; align-items:center;
+                      padding:60px 40px; text-align:center; position:relative; overflow:hidden; }
+        .left-panel::before { content:''; position:absolute; width:500px; height:500px;
+                              background:radial-gradient(circle,rgba(76,175,80,0.1) 0%,transparent 70%);
+                              bottom:-100px; right:-100px; border-radius:50%; }
+        .left-panel .brand-icon { font-size:5em; margin-bottom:24px; }
+        .left-panel h1 { font-size:2.2em; font-weight:700; margin-bottom:16px;
+                         background:linear-gradient(135deg,#fff 0%,#4CAF50 100%);
+                         -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .left-panel p { color:#888; font-size:0.95em; line-height:1.8; max-width:300px; }
+        .admin-features { margin-top:32px; text-align:left; }
+        .admin-features li { list-style:none; color:#aaa; font-size:14px; padding:8px 0;
+                             display:flex; align-items:center; gap:10px; }
+        .admin-features li span { color:#4CAF50; }
+
+        /* Right panel */
+        .right-panel { width:480px; background:#0d0d1f; display:flex; align-items:center;
+                       justify-content:center; padding:40px;
+                       border-left:1px solid rgba(76,175,80,0.1); }
+        .card { width:100%; max-width:380px; }
+        .admin-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(76,175,80,0.1);
+                       border:1px solid rgba(76,175,80,0.3); color:#4CAF50; padding:6px 16px;
+                       border-radius:20px; font-size:13px; font-weight:600; margin-bottom:20px; }
+        .card h2 { font-size:2em; font-weight:700; color:#fff; margin-bottom:6px; }
+        .card .subtitle { color:#555; font-size:14px; margin-bottom:32px; }
+
+        .form-group { margin-bottom:20px; }
+        .form-group label { display:block; margin-bottom:8px; font-size:12px; font-weight:600;
+                            color:#666; text-transform:uppercase; letter-spacing:0.8px; }
+        .form-group input { width:100%; padding:13px 16px; background:#1a1a2e; border:1px solid #2a2a4a;
+                            border-radius:8px; color:#fff; font-size:15px; transition:border 0.2s; }
+        .form-group input:focus { outline:none; border-color:#4CAF50;
+                                   box-shadow:0 0 0 3px rgba(76,175,80,0.15); }
+        .form-group input::placeholder { color:#444; }
+
+        .btn-login { width:100%; padding:14px; background:linear-gradient(135deg,#4CAF50,#2E7D32);
+                     color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold;
+                     cursor:pointer; transition:0.3s; box-shadow:0 4px 20px rgba(76,175,80,0.3);
+                     margin-top:8px; }
+        .btn-login:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(76,175,80,0.4); }
+
+        .alert { display:flex; justify-content:space-between; align-items:center;
+                 padding:11px 15px; border-radius:8px; margin-bottom:16px; font-size:13px; }
+        .alert-danger  { background:rgba(220,53,69,0.15); color:#ff6b6b; border:1px solid rgba(220,53,69,0.3); }
+        .alert-warning { background:rgba(255,193,7,0.15); color:#ffc107; border:1px solid rgba(255,193,7,0.3); }
+        .alert-success { background:rgba(76,175,80,0.15); color:#4CAF50; border:1px solid rgba(76,175,80,0.3); }
+
+        .nav-toggle { display:none; background:none; border:none; color:#4CAF50;
+                      font-size:26px; cursor:pointer; padding:4px 8px; }
+        @media(max-width:768px){
+            .nav-toggle { display:block; }
+            nav ul { display:none; flex-direction:column; gap:0; position:absolute;
+                     top:60px; left:0; right:0; background:#1a1a2e;
+                     padding:12px 0; z-index:999; border-top:1px solid rgba(76,175,80,0.2); }
+            nav ul.open { display:flex; }
+            nav ul li a { display:block; padding:12px 24px; font-size:15px; }
+            .left-panel { display:none; }
+            .right-panel { width:100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <nav>
+            <div class="logo">KARENET</div>
+            <button class="nav-toggle" onclick="document.querySelector('nav ul').classList.toggle('open')">☰</button>
+            <ul>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+                <li><a href="{{ url_for('register') }}">Register</a></li>
+                <li><a href="{{ url_for('about') }}">About</a></li>
+                <li><a href="{{ url_for('contact') }}">Contact</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<div class="login-wrap">
+    <div class="left-panel">
+        <div class="brand-icon">🛠️</div>
+        <h1>Admin Control Center</h1>
+        <p>Manage the KARENET platform — users, donations, AI matching, and impact analytics.</p>
+        <ul class="admin-features">
+            <li><span>👥</span> Manage Users & Approvals</li>
+            <li><span>📦</span> Oversee All Donations</li>
+            <li><span>🤖</span> Run AI Matching Engine</li>
+            <li><span>📊</span> View ML Performance Metrics</li>
+            <li><span>🆘</span> Handle Beneficiary Requests</li>
+        </ul>
+    </div>
+
+    <div class="right-panel">
+        <div class="card">
+            <div class="admin-badge">🔐 Admin Access</div>
+            <h2>Admin Login</h2>
+            <p class="subtitle">Restricted to authorized administrators only</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="alert alert-danger">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required placeholder="Enter admin username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required placeholder="Enter admin password">
+                </div>
+                <button type="submit" class="btn-login">Login to Dashboard</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    setTimeout(function() {
+        document.querySelectorAll('.alert').forEach(function(el) { el.remove(); });
+    }, 4000);
+</script>
+</body>
+</html>

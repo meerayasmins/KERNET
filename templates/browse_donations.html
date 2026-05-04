@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Donations - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { display:flex; min-height:100vh; background:#f4f6f9; }
+        .sidebar { width:250px; background:#2196F3; color:white; padding:30px 20px; }
+        .sidebar h2 { margin-bottom:40px; text-align:center; }
+        .sidebar a { display:block; padding:12px; margin-bottom:10px; color:white; text-decoration:none; border-radius:5px; transition:0.3s; }
+        .sidebar a:hover { background:rgba(255,255,255,0.2); }
+        .main { flex:1; padding:40px; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+        .topbar h2 { color:#1565C0; }
+        .alert-success { background:#d4edda; color:#155724; border-left:5px solid #28a745; padding:12px 16px; border-radius:6px; margin-bottom:20px; font-size:14px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:20px; }
+        .card { background:#fff; border-radius:10px; padding:22px; box-shadow:0 4px 10px rgba(0,0,0,0.08); transition:0.3s; border-top:4px solid #2196F3; }
+        .card:hover { transform:translateY(-4px); }
+        .card h3 { color:#1565C0; margin-bottom:12px; font-size:1.05em; }
+        .card p { font-size:13px; color:#555; margin-bottom:6px; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:600; margin-bottom:12px; }
+        .high   { background:#ffcdd2; color:#b71c1c; }
+        .medium { background:#fff9c4; color:#f57f17; }
+        .low    { background:#e8f5e9; color:#2E7D32; }
+        .btn-request { width:100%; padding:10px; background:#2196F3; color:#fff; border:none; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer; transition:0.2s; }
+        .btn-request:hover { background:#1565C0; }
+        .empty { text-align:center; color:#888; padding:60px 20px; font-size:1.1em; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <h2>KARENET</h2>
+    <a href="{{ url_for('beneficiary_dashboard') }}">🏠 Home</a>
+    <a href="{{ url_for('browse_donations') }}">🔍 Browse Donations</a>
+    <a href="{{ url_for('request_help') }}">🙏 Request Help</a>
+    <a href="{{ url_for('beneficiary_requests') }}">📋 My Requests</a>
+    <a href="{{ url_for('logout') }}">🚪 Logout</a>
+</div>
+<div class="main">
+    <div class="topbar">
+        <h2>🔍 Available Donations</h2>
+        <span style="color:#888; font-size:14px;">{{ donations|length }} item(s) available</span>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if donations %}
+    <div class="grid">
+        {% for d in donations %}
+        <div class="card">
+            <h3>{{ d.item_name }}</h3>
+            <span class="badge {{ d.urgency | lower }}">{{ d.urgency }} Urgency</span>
+            <p><b>Category:</b> {{ d.resource_type }}</p>
+            <p><b>Donor:</b> {{ d.donor_name }}</p>
+            <p><b>Location:</b> {{ d.location }}</p>
+            {% if d.expiry_date %}
+            <p><b>Expiry:</b> {{ d.expiry_date }}</p>
+            {% endif %}
+            <form method="POST" action="{{ url_for('request_donation', donation_id=d.id) }}" style="margin-top:14px;">
+                <button type="submit" class="btn-request">Request This Item</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No donations available right now. Check back soon!</div>
+    {% endif %}
+</div>
+</body>
+</html>

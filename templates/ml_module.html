@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Module - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { display:flex; min-height:100vh; background:#f1f3f6; }
+
+        /* ── Sidebar ── */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* ── Main ── */
+        .main { flex:1; padding:40px; overflow-y:auto; }
+        .main h2 { margin-bottom:6px; color:#1e1e2f; }
+        .subtitle { color:#777; font-size:14px; margin-bottom:30px; }
+
+        /* Metric cards */
+        .metrics-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:18px; margin-bottom:30px; }
+        .metric-card { background:#fff; border-radius:10px; padding:22px 18px; text-align:center;
+                       box-shadow:0 4px 10px rgba(0,0,0,0.08); border-top:4px solid #4CAF50; transition:0.3s; }
+        .metric-card:hover { transform:translateY(-4px); }
+        .metric-card.blue   { border-top-color:#1565C0; }
+        .metric-card.orange { border-top-color:#E65100; }
+        .metric-card.purple { border-top-color:#6A1B9A; }
+        .metric-card.red    { border-top-color:#C62828; }
+        .metric-val { font-size:2em; font-weight:700; color:#4CAF50; }
+        .metric-card.blue   .metric-val { color:#1565C0; }
+        .metric-card.orange .metric-val { color:#E65100; }
+        .metric-card.purple .metric-val { color:#6A1B9A; }
+        .metric-card.red    .metric-val { color:#C62828; }
+        .metric-lbl { font-size:12px; color:#888; margin-top:4px; }
+
+        /* Charts row */
+        .charts-row { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:28px; }
+        .chart-box { background:#fff; border-radius:10px; padding:24px;
+                     box-shadow:0 4px 10px rgba(0,0,0,0.08); overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        .chart-box h3 { color:#1e1e2f; margin-bottom:18px; font-size:1em; }
+
+        /* Confusion matrix */
+        .cm-wrap { display:flex; flex-direction:column; align-items:center; }
+        .cm-table { border-collapse:collapse; min-width:320px; }
+        .cm-table td, .cm-table th { width:110px; height:70px; text-align:center;
+                                      font-size:13px; border:1px solid #ddd; }
+        .cm-table th { background:#f0f0f0; font-weight:600; font-size:11px; color:#555; padding:6px; }
+        .cm-tp { background:#c8e6c9; color:#1b5e20; font-size:1.6em; font-weight:700; }
+        .cm-fp { background:#ffcdd2; color:#b71c1c; font-size:1.6em; font-weight:700; }
+        .cm-fn { background:#fff9c4; color:#f57f17; font-size:1.6em; font-weight:700; }
+        .cm-tn { background:#e3f2fd; color:#0d47a1; font-size:1.6em; font-weight:700; }
+        .cm-legend { display:flex; gap:12px; margin-top:14px; flex-wrap:wrap; justify-content:center; }
+        .cm-legend span { font-size:11px; padding:4px 10px; border-radius:4px; font-weight:600; }
+
+        /* Data table */
+        .table-box { background:#fff; border-radius:10px; padding:24px;
+                     box-shadow:0 4px 10px rgba(0,0,0,0.08); margin-bottom:30px;
+                     overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        .table-box h3 { color:#1e1e2f; margin-bottom:16px; }
+        table { width:100%; border-collapse:collapse; font-size:13px; min-width:600px; }
+        th { background:#1e1e2f; color:#fff; padding:10px 12px; text-align:left; white-space:nowrap; }
+        td { padding:9px 12px; border-bottom:1px solid #f0f0f0; }
+        tr:hover td { background:#f9f9f9; }
+        .badge { padding:3px 10px; border-radius:12px; font-size:11px; font-weight:600; }
+        .b-matched   { background:#c8e6c9; color:#1b5e20; }
+        .b-unmatched { background:#ffcdd2; color:#b71c1c; }
+        .b-delivered { background:#bbdefb; color:#0d47a1; }
+        .b-high   { background:#ffcdd2; color:#b71c1c; }
+        .b-medium { background:#fff9c4; color:#f57f17; }
+        .b-low    { background:#e8f5e9; color:#2E7D32; }
+
+        .warn-box { background:#fff3cd; padding:20px; border-radius:8px;
+                    color:#856404; border-left:5px solid #ffc107; margin-bottom:24px; }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="brand">KARENET</div>
+    <a href="{{ url_for('admin_dashboard') }}">🏠 Dashboard</a>
+    <a href="{{ url_for('manage_users') }}">👥 Manage Users</a>
+    <a href="{{ url_for('manage_donations') }}">📦 Manage Donations</a>
+    <a href="{{ url_for('admin_requests') }}">🆘 Beneficiary Requested products</a>
+    <a href="{{ url_for('ml_module') }}" class="active">🤖 ML Module</a>
+    <a href="{{ url_for('logout') }}" class="logout">🚪 Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2>🤖 ML Performance Module</h2>
+        <form method="POST" action="{{ url_for('rematch_all') }}" onsubmit="return confirm('This will clear all existing matches and re-run the AI matching algorithm. Continue?');">
+            <button type="submit" style="padding:10px 20px; background:linear-gradient(135deg,#4CAF50,#2e7d32); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:0.2s;">
+                🔄 Re-run Matching
+            </button>
+        </form>
+    </div>
+    <p class="subtitle">AI Matching Evaluation — Confusion Matrix &amp; Performance Metrics</p>
+
+    {% if metrics %}
+
+    <!-- Metric Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-val">{{ metrics.matching_quality }}%</div>
+            <div class="metric-lbl">Matching Quality ⭐</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-val">{{ metrics.accuracy }}%</div>
+            <div class="metric-lbl">Overall Accuracy</div>
+        </div>
+        <div class="metric-card blue">
+            <div class="metric-val">{{ metrics.precision }}%</div>
+            <div class="metric-lbl">Precision</div>
+        </div>
+        <div class="metric-card orange">
+            <div class="metric-val">{{ metrics.recall }}%</div>
+            <div class="metric-lbl">Recall</div>
+        </div>
+        <div class="metric-card purple">
+            <div class="metric-val">{{ metrics.f1 }}%</div>
+            <div class="metric-lbl">F1 Score</div>
+        </div>
+        <div class="metric-card red">
+            <div class="metric-val">{{ metrics.total }}</div>
+            <div class="metric-lbl">Total Requests</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-val">{{ metrics.matched }}</div>
+            <div class="metric-lbl">Matched by AI</div>
+        </div>
+        <div class="metric-card red">
+            <div class="metric-val">{{ metrics.unmatched }}</div>
+            <div class="metric-lbl">Unmatched</div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+        <div class="chart-box">
+            <h3>Confusion Matrix</h3>
+            <div class="cm-wrap">
+                <table class="cm-table">
+                    <tr>
+                        <th></th>
+                        <th>Predicted: Matched</th>
+                        <th>Predicted: Unmatched</th>
+                    </tr>
+                    <tr>
+                        <th>Actual: Should Match</th>
+                        <td class="cm-tp">{{ cm[1][1] }}<br><small>TP</small></td>
+                        <td class="cm-fn">{{ cm[1][0] }}<br><small>FN</small></td>
+                    </tr>
+                    <tr>
+                        <th>Actual: No Match Needed</th>
+                        <td class="cm-fp">{{ cm[0][1] }}<br><small>FP</small></td>
+                        <td class="cm-tn">{{ cm[0][0] }}<br><small>TN</small></td>
+                    </tr>
+                </table>
+                <div class="cm-legend">
+                    <span style="background:#c8e6c9;color:#1b5e20;">TP = True Positive</span>
+                    <span style="background:#ffcdd2;color:#b71c1c;">FP = False Positive</span>
+                    <span style="background:#fff9c4;color:#f57f17;">FN = False Negative</span>
+                    <span style="background:#e3f2fd;color:#0d47a1;">TN = True Negative</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <h3>Performance Metrics Chart</h3>
+            <canvas id="metricsChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Score Distribution -->
+    <div class="chart-box" style="margin-bottom:28px;">
+        <h3>Match Score Distribution</h3>
+        <canvas id="scoreChart" height="90"></canvas>
+    </div>
+
+    {% else %}
+    <div class="warn-box">
+        Not enough data to compute metrics. Add more donations and requests, then run AI matching.
+    </div>
+    {% endif %}
+
+    <!-- Detail Table -->
+    <div class="table-box">
+        <h3>Request-wise Prediction Detail</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Category</th>
+                    <th>Urgency</th>
+                    <th>Matched Resource</th>
+                    <th>Match Score</th>
+                    <th>Status</th>
+                    <th>Prediction</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in labels_data %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row.category }}</td>
+                    <td><span class="badge b-{{ row.urgency | lower }}">{{ row.urgency }}</span></td>
+                    <td>{{ row.resource }}</td>
+                    <td>{{ row.score }}</td>
+                    <td>
+                        {% if row.status == 'Delivered' %}
+                            <span class="badge b-delivered">Delivered</span>
+                        {% elif row.status == 'Unmatched' %}
+                            <span class="badge b-unmatched">Unmatched</span>
+                        {% else %}
+                            <span class="badge b-matched">{{ row.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.pred == 1 %}
+                            <span class="badge b-matched">Matched (TP)</span>
+                        {% else %}
+                            <span class="badge b-unmatched">Missed (FN)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if metrics %}
+<script>
+new Chart(document.getElementById('metricsChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Accuracy','Precision','Recall','F1 Score'],
+        datasets: [{
+            data: [{{ metrics.accuracy }},{{ metrics.precision }},{{ metrics.recall }},{{ metrics.f1 }}],
+            backgroundColor: ['#4CAF50','#1565C0','#E65100','#6A1B9A'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        scales: { y: { beginAtZero:true, max:100 } },
+        plugins: { legend: { display:false } }
+    }
+});
+
+new Chart(document.getElementById('scoreChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ scores_json | safe }}.map(function(s,i){ return 'R'+(i+1); }),
+        datasets: [{
+            label: 'Match Score',
+            data: {{ scores_json | safe }},
+            backgroundColor: {{ scores_json | safe }}.map(function(s){
+                return s >= 80 ? '#4CAF50' : s >= 50 ? '#FFC107' : '#F44336';
+            }),
+            borderRadius: 4
+        }]
+    },
+    options: {
+        scales: { y: { beginAtZero:true, max:130 } },
+        plugins: { legend:{ display:false } }
+    }
+});
+</script>
+{% endif %}
+
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>

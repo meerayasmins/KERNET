@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Request Help - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { display:flex; min-height:100vh; background:#f0f2f5; }
+
+        /* Sidebar */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* Main */
+        .main { flex:1; padding:32px; overflow-y:auto; }
+
+        .page-title { font-size:1.4em; font-weight:700; color:#1a1a2e; margin-bottom:24px; }
+
+        /* Two column layout */
+        .content-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+
+        /* Form card */
+        .form-card { background:#fff; border-radius:14px; padding:32px;
+                     box-shadow:0 2px 12px rgba(0,0,0,0.07); }
+        .form-card h3 { color:#1a1a2e; font-size:1.1em; margin-bottom:22px;
+                        padding-bottom:12px; border-bottom:2px solid #f0f2f5; }
+
+        label { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; margin-top:16px; }
+        label:first-of-type { margin-top:0; }
+
+        input, select, textarea {
+            width:100%; padding:10px 14px; border:1px solid #dde1e7;
+            border-radius:8px; font-size:14px; color:#333;
+            background:#fafafa; transition:0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline:none; border-color:#2196F3; background:#fff;
+            box-shadow:0 0 0 3px rgba(33,150,243,0.1);
+        }
+        textarea { resize:vertical; }
+
+        .submit-btn { margin-top:24px; width:100%; padding:13px;
+                      background:linear-gradient(135deg,#2196F3,#0d47a1);
+                      color:#fff; border:none; border-radius:8px;
+                      font-size:15px; font-weight:600; cursor:pointer; transition:0.2s; }
+        .submit-btn:hover { opacity:0.88; }
+
+        /* Right info panel */
+        .info-panel { display:flex; flex-direction:column; gap:18px; }
+
+        .info-card { background:#fff; border-radius:14px; padding:24px;
+                     box-shadow:0 2px 12px rgba(0,0,0,0.07); }
+        .info-card .icon { font-size:2em; margin-bottom:10px; }
+        .info-card h4 { color:#1a1a2e; font-size:0.95em; font-weight:700; margin-bottom:6px; }
+        .info-card p  { color:#888; font-size:13px; line-height:1.6; }
+
+        .how-it-works { background:linear-gradient(135deg,#1a1a2e,#0f3460);
+                        border-radius:14px; padding:24px;
+                        box-shadow:0 2px 12px rgba(0,0,0,0.1); }
+        .how-it-works h4 { color:#4CAF50; font-size:1em; font-weight:700; margin-bottom:16px; }
+        .step { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+        .step:last-child { margin-bottom:0; }
+        .step-num { width:28px; height:28px; border-radius:50%;
+                    background:rgba(33,150,243,0.2); color:#64b5f6;
+                    display:flex; align-items:center; justify-content:center;
+                    font-size:12px; font-weight:700; flex-shrink:0; }
+        .step-text { color:#ccc; font-size:13px; line-height:1.5; }
+        .step-text strong { color:#fff; }
+
+        .urgency-guide { background:#fff; border-radius:14px; padding:24px;
+                         box-shadow:0 2px 12px rgba(0,0,0,0.07); }
+        .urgency-guide h4 { color:#1a1a2e; font-size:0.95em; font-weight:700; margin-bottom:14px; }
+        .urgency-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+        .urgency-row:last-child { margin-bottom:0; }
+        .badge { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+        .b-high   { background:#ffcdd2; color:#b71c1c; }
+        .b-medium { background:#fff9c4; color:#f57f17; }
+        .b-low    { background:#e8f5e9; color:#2e7d32; }
+        .urgency-row span { font-size:13px; color:#666; }
+
+        /* Flash messages */
+        .alert { padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:14px; font-weight:500; }
+        .alert-success { background:#d4edda; color:#155724; border-left:4px solid #28a745; }
+        .alert-danger  { background:#f8d7da; color:#721c24; border-left:4px solid #dc3545; }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar">
+    <div class="brand">KARENET</div>
+    <a href="{{ url_for('beneficiary_dashboard') }}">🏠 Home</a>
+    <a href="{{ url_for('request_help') }}" class="active">🙏 Request Help</a>
+    <a href="{{ url_for('beneficiary_requests') }}">📋 My Requests</a>
+    <a href="{{ url_for('index') }}" class="logout">🚪 Logout</a>
+</div>
+
+<div class="main">
+    <div class="page-title">🙏 Submit Resource Request</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="content-grid">
+
+        <!-- Left: Form -->
+        <div class="form-card">
+            <h3>📩 Request Details</h3>
+            <form method="POST">
+
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="Food">🍱 Food</option>
+                    <option value="Clothes">👕 Clothes</option>
+                    <option value="Medicines">💊 Medicines</option>
+                </select>
+
+                <label>Item Name</label>
+                <input type="text" name="item_name" placeholder="e.g. Rice, Winter jacket, Paracetamol" required>
+
+                <label>Urgency Level</label>
+                <select name="urgency" required>
+                    <option value="Low">🟢 Low — Can wait a few days</option>
+                    <option value="Medium">🟡 Medium — Needed within 24 hrs</option>
+                    <option value="High">🔴 High — Urgent, needed immediately</option>
+                </select>
+
+                <label>Your Location</label>
+                <textarea name="location" rows="3" placeholder="Enter your full address or area name" required></textarea>
+
+                <button type="submit" class="submit-btn">🚀 Submit Request</button>
+            </form>
+        </div>
+
+        <!-- Right: Info Panel -->
+        <div class="info-panel">
+
+            <!-- How it works -->
+            <div class="how-it-works">
+                <h4>⚙️ How It Works</h4>
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div class="step-text"><strong>Submit your request</strong> with item details and location</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div class="step-text"><strong>AI matches</strong> your request with the best available donor donation</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div class="step-text"><strong>A volunteer</strong> is assigned to pick up and deliver to you</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <div class="step-text"><strong>Mark as received</strong> once the item is delivered to you</div>
+                </div>
+            </div>
+
+            <!-- Urgency guide -->
+            <div class="urgency-guide">
+                <h4>🚦 Urgency Guide</h4>
+                <div class="urgency-row">
+                    <span class="badge b-high">High</span>
+                    <span>Life-critical need — food shortage, urgent medicine</span>
+                </div>
+                <div class="urgency-row">
+                    <span class="badge b-medium">Medium</span>
+                    <span>Important but not immediate — clothing, basic supplies</span>
+                </div>
+                <div class="urgency-row">
+                    <span class="badge b-low">Low</span>
+                    <span>Can wait a few days — non-essential items</span>
+                </div>
+            </div>
+
+            <!-- Tip card -->
+            <div class="info-card">
+                <div class="icon">💡</div>
+                <h4>Tips for Faster Matching</h4>
+                <p>Be specific with your item name and provide an accurate location. High urgency requests are prioritized by the AI matching system.</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>

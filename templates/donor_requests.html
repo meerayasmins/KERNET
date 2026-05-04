@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pickup Requests - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { background: #f4f6f9; display:flex; min-height:100vh; }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .accept { background: green; }
+        .reject { background: red; }
+            body {
+    display: flex;
+    min-height: 100vh;
+    margin: 0;
+}
+        .profile-box {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            border-radius: 8px;
+        }
+        p { margin-bottom: 10px; }
+     /* Sidebar */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="sidebar">
+    <div class="brand">KARENET</div>
+    <a href="{{ url_for('donor_dashboard') }}">🏠 Home</a>
+    <a href="{{ url_for('donate') }}">🎁 Donate</a>
+    <a href="{{ url_for('my_donations') }}">📦 My Donations</a>
+    <a href="{{ url_for('donor_notifications') }}">🔔 Notifications</a>
+    <a href="{{ url_for('donor_requests') }}" class="active">📩 Pickup Requests</a>
+    <a href="{{ url_for('index') }}" class="logout">🚪 Logout</a>
+</div>
+<div class="main">
+<h2>📩 Pickup Requests</h2>
+<br>
+
+{% if direct_requests %}
+<h3 style="color:#4CAF50; margin-bottom:12px;">🚴 Volunteer Pickup Requests</h3>
+{% for r in direct_requests %}
+<div class="card">
+    <p><b>Item:</b> {{ r.item_name }}</p>
+    <p><b>Category:</b> {{ r.category }}</p>
+    <p><b>Location:</b> {{ r.location }}</p>
+    <p><b>Urgency:</b> {{ r.urgency }}</p>
+    {% if r.volunteer_name %}
+    <p style="margin-top:10px; padding:10px; background:#e3f2fd; border-radius:6px; border-left:4px solid #1565C0;">
+        🚴 <b>Volunteer:</b> {{ r.volunteer_name }}<br>
+        📍 <b>Volunteer Location:</b> {{ r.volunteer_location }}
+    </p>
+    {% endif %}
+    <form method="POST" action="{{ url_for('handle_request', donation_id=r.donation_id) }}">
+        <input type="hidden" name="request_id" value="">
+        <button name="action" value="accept" class="btn accept" style="margin-top:10px;">✅ Confirm Pickup</button>
+        <button name="action" value="reject" class="btn reject" style="margin-top:10px; margin-left:8px;">❌ Reject</button>
+    </form>
+</div>
+{% endfor %}
+{% else %}
+<p style="color:#888;">No pickup requests yet.</p>
+{% endif %}
+
+</div>
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>

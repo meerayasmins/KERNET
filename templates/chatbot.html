@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KARENET Chatbot</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+        }
+
+        .chatbox {
+            width: 350px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 15px;
+        }
+
+        .messages {
+            height: 300px;
+            overflow-y: auto;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 10px;
+            padding: 10px;
+        }
+
+        .bot {
+            color: green;
+            margin-bottom: 10px;
+        }
+
+        .user {
+            text-align: right;
+            color: blue;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 75%;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chatbox">
+    <h3>KARENET Assistant 🤖</h3>
+
+    <div class="messages" id="chat"></div>
+
+    <input type="text" id="userInput" placeholder="Ask something...">
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("userInput").value.toLowerCase();
+    let chat = document.getElementById("chat");
+
+    // Show user message
+    chat.innerHTML += "<div class='user'>" + input + "</div>";
+
+    let response = "";
+
+    if (input.includes("karenet")) {
+        response = "Karenet is an AI-based platform to distribute food, clothes, and medicines efficiently.";
+    }
+    else if (input.includes("donate")) {
+        response = "You can donate items by registering and adding resources in the donate page.";
+    }
+    else if (input.includes("ai") || input.includes("matching")) {
+        response = "AI matches donations with beneficiaries based on location, urgency, and type.";
+    }
+    else if (input.includes("deliver")) {
+        response = "Volunteers are assigned to pick up and deliver donations.";
+    }
+    else if (input.includes("rural")) {
+        response = "Yes! Karenet supports rural users through SMS and USSD systems.";
+    }
+    else {
+        response = "Sorry, I didn’t understand. Try asking about donation, AI, delivery, or rural support.";
+    }
+
+    // Show bot response
+    chat.innerHTML += "<div class='bot'>" + response + "</div>";
+
+    document.getElementById("userInput").value = "";
+}
+</script>
+
+</body>
+</html>

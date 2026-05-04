@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Beneficiary Requests - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { display:flex; min-height:100vh; background:#f0f2f5; }
+
+        /* Sidebar */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* Main */
+        .main { flex:1; padding:32px; overflow-y:auto; }
+        .page-title { font-size:1.4em; font-weight:700; color:#1a1a2e; margin-bottom:22px; }
+
+        /* Table */
+        .table-wrap { background:#fff; border-radius:12px;
+                      box-shadow:0 2px 12px rgba(0,0,0,0.07); overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        table { width:100%; border-collapse:collapse; min-width:600px; }
+        thead tr { background:linear-gradient(135deg,#1a1a2e,#16213e); }
+        th { padding:13px 16px; text-align:left; color:#fff;
+             font-size:12px; text-transform:uppercase; letter-spacing:.5px; white-space:nowrap; }
+        td { padding:12px 16px; border-bottom:1px solid #f0f0f0;
+             font-size:13px; color:#333; vertical-align:middle; }
+        tr:last-child td { border-bottom:none; }
+        tbody tr:hover td { background:#f9fdf9; }
+
+        /* Urgency badges */
+        .badge { display:inline-block; padding:4px 12px; border-radius:20px;
+                 font-size:12px; font-weight:600; }
+        .u-high   { background:#ffcdd2; color:#b71c1c; }
+        .u-medium { background:#fff9c4; color:#f57f17; }
+        .u-low    { background:#e8f5e9; color:#2e7d32; }
+
+        /* Status badges */
+        .s-pending      { background:#fff3cd; color:#856404; }
+        .s-delivered    { background:#c8e6c9; color:#1b5e20; }
+        .s-approved     { background:#bbdefb; color:#0d47a1; }
+        .s-rejected     { background:#ffcdd2; color:#b71c1c; }
+        .s-outfordelivery { background:#e3f2fd; color:#1565C0; }
+        .s-ready        { background:#f3e5f5; color:#6a1b9a; }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar">
+    <div class="brand">KARENET</div>
+    <a href="{{ url_for('admin_dashboard') }}">🏠 Dashboard</a>
+    <a href="{{ url_for('manage_users') }}">👥 Manage Users</a>
+    <a href="{{ url_for('manage_donations') }}">📦 Manage Donations</a>
+    <a href="{{ url_for('admin_requests') }}" class="active">🆘 Beneficiary Requested products</a>
+    <a href="{{ url_for('ml_module') }}">🤖 ML Module</a>
+    <a href="{{ url_for('logout') }}" class="logout">🚪 Logout</a>
+</div>
+
+<div class="main">
+    <div class="page-title">🆘 All Beneficiary Requests</div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Beneficiary</th>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Urgency</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in requests %}
+                <tr>
+                    <td><strong>{{ r.beneficiary_name }}</strong></td>
+                    <td>{{ r.item_name }}</td>
+                    <td>{{ r.category }}</td>
+                    <td>
+                        {% set u = r.urgency | lower %}
+                        <span class="badge u-{{ u }}">{{ r.urgency }}</span>
+                    </td>
+                    <td>{{ r.location }}</td>
+                    <td>
+                        {% set s = r.status | lower | replace(' ', '') %}
+                        {% if s == 'delivered' %}
+                            <span class="badge s-delivered">📦 Delivered</span>
+                        {% elif s == 'outfordelivery' %}
+                            <span class="badge s-outfordelivery">🚚 Out for Delivery</span>
+                        {% elif s == 'approved' %}
+                            <span class="badge s-approved">✅ Approved</span>
+                        {% elif s == 'rejected' %}
+                            <span class="badge s-rejected">❌ Rejected</span>
+                        {% elif s == 'ready' %}
+                            <span class="badge s-ready">🟣 Ready</span>
+                        {% else %}
+                            <span class="badge s-pending">⏳ {{ r.status | capitalize }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align:center;padding:30px;color:#aaa;">No requests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>

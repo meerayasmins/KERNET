@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Beneficiary Dashboard - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { display:flex; min-height:100vh; background:#f0f2f5; }
+
+        /* Sidebar */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* Main */
+        .main { flex:1; padding:32px; overflow-y:auto; }
+
+        /* Welcome bar */
+        .welcome-bar { background:linear-gradient(135deg,#1a1a2e,#0f3460);
+                       border-radius:14px; padding:28px 32px; margin-bottom:28px;
+                       display:flex; align-items:center; gap:20px;
+                       border:1px solid rgba(76,175,80,0.15); }
+        .welcome-bar .avatar { width:56px; height:56px; border-radius:50%;
+                               background:linear-gradient(135deg,#2196F3,#0d47a1);
+                               display:flex; align-items:center; justify-content:center;
+                               font-size:1.6em; flex-shrink:0; }
+        .welcome-bar .info h2 { color:#fff; font-size:1.4em; margin-bottom:4px; }
+        .welcome-bar .info p  { color:#aaa; font-size:13px; }
+        .welcome-bar .badge { margin-left:auto; background:rgba(33,150,243,0.15);
+                              border:1px solid rgba(33,150,243,0.3); color:#64b5f6;
+                              padding:6px 16px; border-radius:20px; font-size:12px; font-weight:600; }
+
+        /* Action cards */
+        .card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+        .card { background:#fff; border-radius:12px; padding:24px;
+                box-shadow:0 2px 8px rgba(0,0,0,0.06); transition:0.3s;
+                border-left:4px solid #2196F3; }
+        .card:hover { transform:translateY(-4px); box-shadow:0 6px 20px rgba(0,0,0,0.1); }
+        .card .card-icon { font-size:2em; margin-bottom:12px; }
+        .card h3 { color:#1a1a2e; margin-bottom:8px; font-size:1em; }
+        .card p  { color:#888; font-size:13px; margin-bottom:16px; line-height:1.6; }
+        .btn { display:inline-block; padding:9px 20px;
+               background:linear-gradient(135deg,#2196F3,#0d47a1);
+               color:#fff; border-radius:7px; font-size:13px; font-weight:600;
+               text-decoration:none; transition:0.2s; }
+        .btn:hover { opacity:0.85; }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar">
+    <div class="brand">KARENET</div>
+    <a href="{{ url_for('beneficiary_dashboard') }}" class="active">🏠 Home</a>
+    <a href="{{ url_for('request_help') }}">🙏 Request Help</a>
+    <a href="{{ url_for('beneficiary_requests') }}">📋 My Requests</a>
+    <a href="{{ url_for('logout') }}" class="logout">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+    <!-- Welcome Bar -->
+    <div class="welcome-bar">
+        <div class="avatar">🤲</div>
+        <div class="info">
+            <h2>Welcome, {{ session['user_name'] }}</h2>
+            <p>Manage your requests and track their delivery status</p>
+        </div>
+        <div class="badge">Beneficiary</div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-icon">🙏</div>
+            <h3>Request Help</h3>
+            <p>Submit a request for essential items like food, clothes, or medicines. AI will match it with an available donor.</p>
+            <a href="{{ url_for('request_help') }}" class="btn">Create Request</a>
+        </div>
+        <div class="card">
+            <div class="card-icon">📋</div>
+            <h3>My Requests</h3>
+            <p>View all your submitted requests and track their current status — Pending, Matched, or Delivered.</p>
+            <a href="{{ url_for('beneficiary_requests') }}" class="btn">View Requests</a>
+        </div>
+        <div class="card">
+            <div class="card-icon">🚚</div>
+            <h3>Track Delivery</h3>
+            <p>Check if a volunteer has been assigned to deliver your approved request and mark it as received.</p>
+            <a href="{{ url_for('beneficiary_requests') }}" class="btn">Track Status</a>
+        </div>
+    </div>
+
+</div>
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>

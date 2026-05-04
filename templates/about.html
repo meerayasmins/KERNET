@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - KARENET</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',sans-serif; }
+        body { background:#0a0a1a; color:#fff; line-height:1.6; }
+        a { text-decoration:none; color:inherit; }
+
+        /* Header */
+        header { background:linear-gradient(135deg,#1a1a2e,#16213e); padding:16px 0;
+                 box-shadow:0 2px 20px rgba(0,0,0,0.4); position:sticky; top:0; z-index:100; }
+        .container { width:90%; max-width:1200px; margin:auto; }
+        nav { display:flex; justify-content:space-between; align-items:center; }
+        nav .logo { font-size:1.8em; font-weight:bold; color:#4CAF50; letter-spacing:2px; }
+        nav ul { list-style:none; display:flex; gap:18px; }
+        nav ul li a { color:#ccc; font-weight:500; font-size:14px; transition:color 0.2s; }
+        nav ul li a:hover { color:#4CAF50; }
+
+        /* Hero */
+        .about-hero { background:linear-gradient(135deg,#0f3460 0%,#1a1a2e 60%,#0a0a1a 100%);
+                      padding:100px 20px; text-align:center; position:relative; overflow:hidden; }
+        .about-hero::before { content:''; position:absolute; width:600px; height:600px;
+                              background:radial-gradient(circle,rgba(76,175,80,0.12) 0%,transparent 70%);
+                              top:-200px; right:-100px; border-radius:50%; }
+        .about-hero .badge { display:inline-block; background:rgba(76,175,80,0.15);
+                             border:1px solid rgba(76,175,80,0.3); color:#4CAF50;
+                             padding:6px 18px; border-radius:20px; font-size:13px;
+                             font-weight:600; margin-bottom:20px; }
+        .about-hero h1 { font-size:3em; font-weight:700; margin-bottom:16px;
+                         background:linear-gradient(135deg,#fff 0%,#4CAF50 100%);
+                         -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .about-hero p { color:#888; font-size:1.1em; max-width:650px; margin:0 auto; }
+
+        /* Sections */
+        section { padding:80px 0; }
+        section h2 { text-align:center; margin-bottom:50px; font-size:2em; color:#4CAF50; }
+
+        /* Mission */
+        .mission-grid { display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center; }
+        .mission-text h2 { text-align:left; }
+        .mission-text p { color:#888; line-height:1.9; margin-bottom:16px; }
+        .mission-visual { background:linear-gradient(135deg,#1a1a2e,#0f3460);
+                          border-radius:16px; padding:40px; text-align:center;
+                          border:1px solid rgba(76,175,80,0.2); }
+        .mission-visual .big-num { font-size:4em; font-weight:700; color:#4CAF50; }
+        .mission-visual p { color:#888; font-size:14px; margin-top:8px; }
+
+        /* Values */
+        .values-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+        .value-card { background:#1a1a2e; border-radius:12px; padding:28px;
+                      border:1px solid rgba(76,175,80,0.15); transition:0.3s; text-align:center; }
+        .value-card:hover { transform:translateY(-5px); border-color:#4CAF50; }
+        .value-card .icon { font-size:2.5em; margin-bottom:16px; }
+        .value-card h3 { color:#4CAF50; margin-bottom:10px; }
+        .value-card p { color:#888; font-size:0.9em; line-height:1.7; }
+
+        /* Team */
+        .team-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:24px; }
+        .team-card { background:#1a1a2e; border-radius:12px; padding:28px 20px; text-align:center;
+                     border:1px solid rgba(76,175,80,0.1); transition:0.3s; }
+        .team-card:hover { border-color:#4CAF50; }
+        .team-card .avatar { width:70px; height:70px; border-radius:50%;
+                             background:linear-gradient(135deg,#4CAF50,#2E7D32);
+                             display:flex; align-items:center; justify-content:center;
+                             font-size:1.8em; margin:0 auto 16px; }
+        .team-card h4 { color:#fff; margin-bottom:4px; }
+        .team-card p { color:#666; font-size:13px; }
+
+        /* Stats bar */
+        .stats-bar { background:linear-gradient(135deg,#0f3460,#1a1a2e);
+                     padding:60px 0; }
+        .stats-bar h2 { color:#4CAF50; }
+        .stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:24px; text-align:center; }
+        .stat-box { background:rgba(76,175,80,0.08); border:1px solid rgba(76,175,80,0.2);
+                    border-radius:12px; padding:28px 20px; }
+        .stat-box .num { font-size:2.8em; font-weight:700; color:#4CAF50; display:block; }
+        .stat-box .lbl { color:#888; font-size:14px; margin-top:6px; }
+
+        /* Footer */
+        footer { background:#050510; color:#555; padding:40px 20px; text-align:center; }
+        footer a { color:#4CAF50; margin:0 10px; }
+        footer p { margin-top:8px; font-size:13px; }
+
+        .nav-toggle { display:none; background:none; border:none; color:#4CAF50;
+                      font-size:26px; cursor:pointer; padding:4px 8px; }
+        @media(max-width:768px){
+            .nav-toggle { display:block; }
+            nav ul { display:none; flex-direction:column; gap:0; position:absolute;
+                     top:60px; left:0; right:0; background:#1a1a2e;
+                     padding:12px 0; z-index:999; border-top:1px solid rgba(76,175,80,0.2); }
+            nav ul.open { display:flex; }
+            nav ul li a { display:block; padding:12px 24px; font-size:15px; }
+            .mission-grid { grid-template-columns:1fr; }
+            .about-hero h1 { font-size:2em; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <nav>
+            <div class="logo">KARENET</div>
+            <button class="nav-toggle" onclick="document.querySelector('nav ul').classList.toggle('open')">☰</button>
+            <ul>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+                <li><a href="{{ url_for('register') }}">Register</a></li>
+                <li><a href="{{ url_for('about') }}">About</a></li>
+                <li><a href="{{ url_for('contact') }}">Contact</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Hero -->
+<div class="about-hero">
+    <div class="badge">🌍 About KARENET</div>
+    <h1>Connecting Communities,<br>Redistributing Hope</h1>
+    <p>KARENET is an AI-powered platform that bridges the gap between surplus resources and communities in need — efficiently, transparently, and at scale.</p>
+</div>
+
+<!-- Mission -->
+<section style="background:#0a0a1a;">
+    <div class="container">
+        <div class="mission-grid">
+            <div class="mission-text">
+                <h2>Our Mission</h2>
+                <p>KARENET was built to solve a critical problem — millions of people lack access to basic resources like food, clothes, and medicines, while surplus goes to waste every day.</p>
+                <p>We leverage Artificial Intelligence, real-time tracking, and smart logistics to ensure every donation reaches the right person at the right time.</p>
+                <p>Our platform is designed to be inclusive — supporting rural users via SMS/USSD, verifying donations through AI image checks, and optimizing volunteer routes for maximum impact.</p>
+            </div>
+            <div class="mission-visual">
+                <div class="big-num">10K+</div>
+                <p>Resources redistributed through KARENET</p>
+                <div class="big-num" style="margin-top:24px;">50+</div>
+                <p>Communities served across regions</p>
+                <div class="big-num" style="margin-top:24px;">98%</div>
+                <p>Successful delivery rate</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values -->
+<section style="background:#0f0f1e;">
+    <div class="container">
+        <h2>Our Core Values</h2>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="icon">🤝</div>
+                <h3>Compassion</h3>
+                <p>Every action on KARENET is driven by empathy and a genuine desire to help communities in need.</p>
+            </div>
+            <div class="value-card">
+                <div class="icon">🔍</div>
+                <h3>Transparency</h3>
+                <p>Full visibility into donations, deliveries, and impact ensures trust across all stakeholders.</p>
+            </div>
+            <div class="value-card">
+                <div class="icon">⚡</div>
+                <h3>Efficiency</h3>
+                <p>AI-powered matching and route optimization ensure resources reach people faster with less waste.</p>
+            </div>
+            <div class="value-card">
+                <div class="icon">🌱</div>
+                <h3>Sustainability</h3>
+                <p>Reducing surplus waste while meeting community needs creates a more sustainable ecosystem.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-bar">
+    <div class="container">
+        <h2 style="text-align:center; margin-bottom:40px;">Platform Impact</h2>
+        <div class="stats-row">
+            <div class="stat-box">
+                <span class="num">4+</span>
+                <span class="lbl">Registered Users</span>
+            </div>
+            <div class="stat-box">
+                <span class="num">13+</span>
+                <span class="lbl">Donations Listed</span>
+            </div>
+            <div class="stat-box">
+                <span class="num">11+</span>
+                <span class="lbl">Requests Fulfilled</span>
+            </div>
+            <div class="stat-box">
+                <span class="num">1+</span>
+                <span class="lbl">Active Volunteers</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team -->
+<section style="background:#0a0a1a;">
+    <div class="container">
+        <h2>Meet the Team</h2>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="avatar">👩</div>
+                <h4>Mary Harishma</h4>
+                <p>Project Lead & Backend Developer</p>
+            </div>
+            <div class="team-card">
+                <div class="avatar">🤖</div>
+                <h4>AI Engine</h4>
+                <p>Matching Algorithm & ML Module</p>
+            </div>
+            <div class="team-card">
+                <div class="avatar">🎨</div>
+                <h4>UI/UX Design</h4>
+                <p>Frontend & User Experience</p>
+            </div>
+            <div class="team-card">
+                <div class="avatar">🗄️</div>
+                <h4>Database</h4>
+                <p>SQLite & Data Management</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <p>
+        <a href="{{ url_for('index') }}">Home</a> |
+        <a href="{{ url_for('login') }}">Login</a> |
+        <a href="{{ url_for('register') }}">Register</a> |
+        <a href="{{ url_for('contact') }}">Contact</a>
+    </p>
+    <p style="margin-top:12px;">&copy; 2026 KARENET. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

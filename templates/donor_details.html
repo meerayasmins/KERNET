@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Donor Details - KARENET</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: #f4f6f9;
+        }
+
+        /* Sidebar */
+        .sidebar { width:240px; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+                   color:#fff; padding:28px 18px; display:flex; flex-direction:column; flex-shrink:0; }
+        .sidebar .brand { font-size:1.5em; font-weight:700; color:#4CAF50; letter-spacing:2px;
+                          text-align:center; margin-bottom:36px; padding-bottom:20px;
+                          border-bottom:1px solid rgba(76,175,80,0.2); }
+        .sidebar a { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:6px;
+                     color:#aaa; border-radius:8px; text-decoration:none; font-size:14px; transition:0.2s; }
+        .sidebar a:hover, .sidebar a.active { background:rgba(76,175,80,0.15); color:#4CAF50; }
+        .sidebar .logout { margin-top:auto; color:#ff6b6b; }
+        .sidebar .logout:hover { background:rgba(255,107,107,0.1); color:#ff6b6b; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 40px;
+        }
+
+        /* Header */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h2 {
+            color: #333;
+        }
+
+        .topbar span {
+            font-weight: bold;
+            color: #FF9800;
+        }
+
+        /* Cards */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #FF9800;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 10px;
+            background: #e0f7e9;
+            color: green;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+/* ── Hamburger button ── */
+.hamburger { display:none; position:fixed; top:14px; left:14px; z-index:200;
+             background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid rgba(76,175,80,0.3);
+             color:#4CAF50; width:42px; height:42px; border-radius:8px; font-size:20px;
+             cursor:pointer; align-items:center; justify-content:center; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+
+@media(max-width:768px){
+    .hamburger { display:flex; }
+    .sidebar { position:fixed; left:-260px; top:0; height:100vh; z-index:100;
+               transition:left 0.3s ease; width:240px; }
+    .sidebar.open { left:0; }
+    .overlay.show { display:block; }
+    .main { padding:20px; padding-top:64px; }
+    .card-grid, .stats-row { grid-template-columns:1fr; }
+    .content-grid { grid-template-columns:1fr; }
+    .charts-row { grid-template-columns:1fr; }
+    table { font-size:12px; }
+    th, td { padding:8px 10px; }
+    .table-wrap { overflow-x:auto; }
+    .welcome-bar { flex-direction:column; text-align:center; padding:20px; }
+    .welcome-bar .badge { margin-left:0; }
+    .form-row { grid-template-columns:1fr; }
+}
+    </style>
+</head>
+
+<body>
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="brand">KARENET</div>
+    <a href="{{ url_for('volunteer_dashboard') }}">🏠 Home</a>
+    <a href="{{ url_for('volunteer_tasks') }}">📦 Assigned Tasks</a>
+    <a href="{{ url_for('donor_details') }}" class="active">🎁 Donor Products</a>
+    <a href="{{ url_for('beneficiary_details') }}">🆘 Beneficiary Requests</a>
+    <a href="{{ url_for('volunteer_completed') }}">✅ Completed Deliveries</a>
+    <a href="{{ url_for('index') }}" class="logout">🚪 Logout</a>
+</div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+    <!-- Header -->
+    <div class="topbar">
+        <h2>🎁 Donor Product Details</h2>
+        <div>Welcome, <span>{{ session['user_name'] }}</span></div>
+    </div>
+
+    <!-- Cards -->
+    <div class="card-container">
+        {% for d in donors %}
+        <div class="card">
+            <h3>{{ d.item_name }}</h3>
+
+            <p><b>Category:</b> {{ d.resource_type }}</p>
+            <p><b>Donor Name:</b> {{ d.donor_name }}</p>
+            <p><b>Location:</b> {{ d.location }}</p>
+
+            {% if d.distance %}
+            <p><b>Distance:</b> {{ d.distance }} km</p>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('send_request_to_donor') }}">
+    <input type="hidden" name="donation_id" value="{{ d.id }}">
+    {% if d.request_status == 'Requested' %}
+    <span class="badge" style="background: orange;">⏳ Processing</span>
+
+{% elif d.request_status == 'Approved' %}
+    <span class="badge" style="background: green; color:white">✅ Approved</span>
+
+{% else %}
+    <form method="POST" action="{{ url_for('send_request_to_donor') }}">
+        <input type="hidden" name="donation_id" value="{{ d.id }}">
+        <button type="submit" class="badge" style="border:none; cursor:pointer;">
+            Request Pickup
+        </button>
+    </form>
+{% endif %}
+</form>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+function toggleSidebar(){
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+</script>
+</body>
+</html>
